@@ -1,0 +1,5 @@
+* text=auto
+*.whl binary
+*.ico binary
+*.png binary
+*.jpg binary

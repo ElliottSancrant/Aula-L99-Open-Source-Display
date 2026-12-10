@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>L99 Studio · Layout editor</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <script src="/alignment.js" defer></script>
+    <script src="/studio.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i></span
+        ><strong>L99 <b>Studio</b></strong>
+      </div>
+      <span class="top-divider"></span>
+      <button id="project-menu" class="project-trigger" aria-haspopup="dialog">
+        <span data-icon="folder"></span><span id="project-title">Project</span
+        ><span data-icon="chevronDown"></span>
+      </button>
+      <span id="save-state" class="save-state" aria-live="polite"></span>
+      <div class="top-actions">
+        <button id="save-project" class="top-secondary">
+          <span data-icon="save"></span><span>Save</span>
+        </button>
+        <button id="hardware" class="build-button">
+          <span data-icon="keyboard"></span><span>Keyboard setup</span
+          ><span data-icon="chevronRight"></span>
+        </button>
+      </div>
+    </header>
+    <main class="workspace">
+      <aside class="leftbar" aria-label="Pages and widgets">
+        <section class="left-section pages-block">
+          <div class="section-title">
+            <h2>Pages</h2>
+            <button id="add-page" class="icon-button" aria-label="Add page" title="Add page">
+              <span data-icon="plus"></span>
+            </button>
+          </div>
+          <div id="pages" class="pages"></div>
+        </section>
+        <section class="left-section library-block">
+          <div class="section-title"><h2>Widget library</h2></div>
+          <div class="library-grid" id="library-grid">
+            <button data-add="button">
+              <span class="library-icon lavender" data-icon="tap"></span><span>Button</span>
+            </button>
+            <button data-add="label">
+              <span class="library-icon peach" data-icon="text"></span><span>Text</span>
+            </button>
+            <button data-add="image">
+              <span class="library-icon mint" data-icon="picture"></span><span>Image</span>
+            </button>
+            <button data-add="value">
+              <span class="library-icon blue" data-icon="activity"></span><span>Live value</span>
+            </button>
+          </div>
+          <button id="add-integration" class="integration-button">
+            <span data-icon="plug"></span>Integrations<span data-icon="chevronRight"></span>
+          </button>
+        </section>
+        <section class="left-section layers-block">
+          <div class="section-title">
+            <h2>Layers</h2>
+            <span id="layer-count" class="count"></span>
+          </div>
+          <div id="layers" class="layers"></div>
+        </section>
+        <button id="device-card" class="device-card">
+          <span class="device-glyph" data-icon="keyboard"></span
+          ><span
+            ><strong>AULA L99</strong><small id="device-label">Checking connection…</small></span
+          ><span data-icon="chevronRight"></span>
+        </button>
+      </aside>
+      <section class="editor" aria-label="Layout editor">
+        <header class="editor-head">
+          <div class="editor-breadcrumb">
+            <span data-icon="layout"></span>
+            <h1>Layout editor</h1>
+          </div>
+          <div class="mode-tabs" role="group" aria-label="Editor mode">
+            <button id="edit-mode" aria-pressed="true"><span data-icon="cursor"></span>Edit</button
+            ><button id="play-mode" aria-pressed="false">
+              <span data-icon="play"></span>Preview
+            </button>
+          </div>
+        </header>
+        <div class="stage" id="stage">
+          <div class="stage-top">
+            <span id="stage-label">Home</span><span class="stage-dim">320 × 480</span>
+          </div>
+          <div class="artboard-space" id="artboard-space">
+            <div id="device-shell" class="device-shell">
+              <div
+                class="lcd"
+                id="lcd"
+                tabindex="0"
+                aria-label="Keyboard screen design canvas"
+              ></div>
+            </div>
+          </div>
+          <div id="preview-status" class="preview-status" role="status" hidden></div>
+          <div class="stage-bottom">
+            <div class="history-controls">
+              <button id="undo" aria-label="Undo" title="Undo (Ctrl+Z)">
+                <span data-icon="undo"></span></button
+              ><button id="redo" aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+                <span data-icon="redo"></span>
+              </button>
+            </div>
+            <div class="view-controls">
+              <button id="toggle-grid" aria-label="Show grid" aria-pressed="true" title="Show grid">
+                <span data-icon="dots"></span></button
+              ><span class="mini-divider"></span>
+              <button id="zoom-out" aria-label="Zoom out"><span data-icon="minus"></span></button
+              ><button id="zoom-fit" title="Fit canvas" aria-label="Fit canvas">Fit</button
+              ><button id="zoom-in" aria-label="Zoom in"><span data-icon="plus"></span></button>
+            </div>
+          </div>
+        </div>
+        <footer class="editor-foot">
+          <span><i></i> <span id="mode-label">Design canvas</span></span
+          ><span id="selection-label">Select a widget to edit</span>
+        </footer>
+      </section>
+      <aside class="inspector" aria-label="Properties">
+        <div class="inspector-head">
+          <h2>Inspector</h2>
+          <span data-icon="sliders"></span>
+        </div>
+        <div id="inspector-content" class="inspector-content"></div>
+      </aside>
+    </main>
+    <dialog id="dialog">
+      <div class="dialog-head">
+        <div>
+          <p id="dialog-context" class="dialog-context"></p>
+          <h2 id="dialog-title"></h2>
+        </div>
+        <button id="dialog-close" class="icon-button" aria-label="Close dialog">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div id="dialog-body"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <input type="file" id="import-file" accept=".json,.l99,application/json" hidden />
+    <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp" hidden />
+  </body>
+</html>

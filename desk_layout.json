@@ -1,0 +1,14 @@
+{
+  "buttons": [
+    {"label": "Calculator", "action": "calculator", "rect": [0, 0, 288, 78], "color": "#B9ED98"},
+    {"label": "Keypad",     "action": "keypad",     "rect": [0, 86, 140, 154], "color": "#364B60"},
+    {"label": "Music",      "action": "music",      "rect": [148, 86, 288, 154], "color": "#61465B"},
+    {"label": "Stats",      "action": "stats",      "rect": [0, 162, 92, 237], "color": "#304E50"},
+    {"label": "Memo",       "action": "memo",       "rect": [98, 162, 190, 237], "color": "#474961"},
+    {"label": "Pad",        "action": "touchpad",   "rect": [196, 162, 288, 237], "color": "#35475B"},
+    {"label": "Setup",      "action": "settings",   "rect": [0, 245, 66, 318], "color": "#26353E"},
+    {"label": "Screen",     "action": "display",    "rect": [73, 245, 140, 318], "color": "#26353E"},
+    {"label": "Lights",     "action": "lighting",   "rect": [147, 245, 214, 318], "color": "#26353E"},
+    {"label": "GIF",        "action": "gif",        "rect": [221, 245, 288, 318], "color": "#26353E"}
+  ]
+}

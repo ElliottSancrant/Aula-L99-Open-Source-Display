@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Design touch layouts for the AULA L99, preview them, and build a screen resource image in your browser."
+    />
+    <title>L99 Studio · Layout editor</title>
+    <link rel="icon" href="./data/studio.ico" sizes="any">
+    <link rel="stylesheet" href="./shared/studio.css" />
+    <link rel="stylesheet" href="./browser.css" />
+    <script src="./shared/alignment.js" defer></script>
+    <script defer src="./data/studio-assets.js"></script>
+    <script defer src="./studio-bundle.js"></script>
+  </head>
+  <body>
+    <!-- L99_EDITOR_BODY -->
+    <section id="web-link" class="web-link" hidden aria-label="Keyboard link">
+      <div><strong id="web-link-title"></strong><small id="web-link-host"></small></div>
+      <a id="web-open-link" target="_blank" rel="noopener noreferrer">Open link</a>
+      <button type="button" id="web-dismiss-link" aria-label="Dismiss keyboard link">×</button>
+    </section>
+    <noscript>Enable JavaScript to open the L99 layout editor.</noscript>
+  </body>
+</html>

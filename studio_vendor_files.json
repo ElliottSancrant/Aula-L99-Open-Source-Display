@@ -1,0 +1,132 @@
+{
+  "D3Dcompiler_47.dll": {
+    "sha256": "efbdbbcd0d954f8fdc53467de5d89ad525e4e4a9cfff8a15d07c6fdb350c407f",
+    "offset": 104751,
+    "size": 3466856
+  },
+  "Flash.ini": {
+    "sha256": "e515905c61a6ad99bf96eaac3e24e5cfd21e274c087f9903b14f35ecece21e2c",
+    "offset": 3571607,
+    "size": 1571
+  },
+  "HFD_ISP_TOOL_V1.31.exe": {
+    "sha256": "140efddf2fbb76aa172fdc524630917714efb9249f37edeccc6c07ad58901e41",
+    "offset": 4192630,
+    "size": 99328
+  },
+  "iconengines/qsvgicon.dll": {
+    "sha256": "ea8df30e96477c43a07523dc4a307ae296192d97243b6ef6dfce419441fb7778",
+    "offset": 4291958,
+    "size": 98752
+  },
+  "imageformats/qgif.dll": {
+    "sha256": "3ae1828d03e788b310afb96550dd662f00d41fdb34aa3a6586ad4b7b4f362e7f",
+    "offset": 4390710,
+    "size": 77288
+  },
+  "imageformats/qicns.dll": {
+    "sha256": "d974a1766ae3f35b82e03ca6b3d0c444210ca7dee863f9b9f1e86bf9a9a8f638",
+    "offset": 4467998,
+    "size": 97936
+  },
+  "imageformats/qico.dll": {
+    "sha256": "d9d1afcb36f8c48fca4cababc3424e47d3eb0ea8665aeecd9166ca21579d31a0",
+    "offset": 4565934,
+    "size": 84424
+  },
+  "imageformats/qjpeg.dll": {
+    "sha256": "deef3d1efbd5361e335a766625b25bf00b6ee4b7f8e96e06404ace40c160e808",
+    "offset": 4650358,
+    "size": 483424
+  },
+  "imageformats/qsvg.dll": {
+    "sha256": "a351d313819ae29d19dc1edd07f2a4add27dcbb7258117ba0af50724b5032380",
+    "offset": 5133782,
+    "size": 74248
+  },
+  "imageformats/qtga.dll": {
+    "sha256": "cb69b3a10fdb7db8ed8641eba769e3619966d39c9b8c7515573558efaaa1621d",
+    "offset": 5208030,
+    "size": 70032
+  },
+  "imageformats/qtiff.dll": {
+    "sha256": "b84e078e683e4a72d4eafdd2c7ea44a4f4ad92045d42d499c44ef02fef8d0de8",
+    "offset": 5278062,
+    "size": 556032
+  },
+  "imageformats/qwbmp.dll": {
+    "sha256": "6c706a7a62b0f160c0d847d2244d09784fe8c8165c2aa1dd8bbea1d1af9dd3e7",
+    "offset": 5834094,
+    "size": 68688
+  },
+  "imageformats/qwebp.dll": {
+    "sha256": "dd6ca5197f1653dd39fb189e9a7d5fa7137230d3585fce8021b9ada45bc1d0c8",
+    "offset": 5902782,
+    "size": 574376
+  },
+  "libEGL.dll": {
+    "sha256": "d3628f75921b9145e85442f0c77aba7e568bb6b7bd2479ad9c253654b6a6b677",
+    "offset": 6477158,
+    "size": 67128
+  },
+  "libgcc_s_dw2-1.dll": {
+    "sha256": "aa8180b63a849e755323bb1abe364b654c0eed9b433738fc491e5b64c410ef76",
+    "offset": 6544286,
+    "size": 113678
+  },
+  "libGLESv2.dll": {
+    "sha256": "1d31fe6b741850f00a4b93bb21591008826f72b10063f0cf933610230524456d",
+    "offset": 6657964,
+    "size": 7789416
+  },
+  "libstdc++-6.dll": {
+    "sha256": "c05b714b94bab75ddfb77339aa5f48772be7ac2c3e9d7322e2d1549fc0a39cfd",
+    "offset": 14447380,
+    "size": 1542158
+  },
+  "libwinpthread-1.dll": {
+    "sha256": "ae1b4fe65da58196fea59b4dc0be64ae68d6ef04497027fadbddbc2dc38d843d",
+    "offset": 15989538,
+    "size": 47104
+  },
+  "opengl32sw.dll": {
+    "sha256": "25ae7577e066fa80519a8f1c314b15cdd22e4a8d3ecd2a36eccc79e40714a91d",
+    "offset": 16036642,
+    "size": 15995904
+  },
+  "platforms/qwindows.dll": {
+    "sha256": "f33e37284ce425531cff7ad6d951bfc3b2dc37e238075796f0b7077518024c03",
+    "offset": 32032546,
+    "size": 2963120
+  },
+  "Qt5Core.dll": {
+    "sha256": "2af418a34f2076b05ee08dc4bedbe6eb7050bcb6b0658a3db2d5d4302af2db45",
+    "offset": 34995666,
+    "size": 8460552
+  },
+  "Qt5Gui.dll": {
+    "sha256": "6431689ae70b04224017f0ca8d1ace0102ac03ca5d11aa7cdb1108c6d5ab95a8",
+    "offset": 43456218,
+    "size": 9857512
+  },
+  "Qt5SerialPort.dll": {
+    "sha256": "333df93739e8aefecb4c74e4c56b91d22350869aa24d3ba44c66d310cea0de86",
+    "offset": 53313730,
+    "size": 158752
+  },
+  "Qt5Svg.dll": {
+    "sha256": "60bb2aa9d37684ed43a2c5ad8781c0d9af656e1ce1e867ea3a17752970803d87",
+    "offset": 53472482,
+    "size": 589544
+  },
+  "Qt5Widgets.dll": {
+    "sha256": "fa3d2383ebe612f83da59207119ea7aac8306a9fedb165457f7b9d97b875c584",
+    "offset": 54062026,
+    "size": 9131304
+  },
+  "styles/qwindowsvistastyle.dll": {
+    "sha256": "56a0c8194da0fa0dde3fde29488d7296cd2df58e83c0af5ea1d1b98207eab650",
+    "offset": 63193330,
+    "size": 335832
+  }
+}

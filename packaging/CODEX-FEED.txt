@@ -1,0 +1,42 @@
+L99 Studio Codex feed
+
+Windows x64
+
+1. Extract the entire ZIP into a writable folder you plan to keep. If Studio
+   already uses Codex status.json, run Disable Codex Feed at sign-in.cmd first
+   and extract the update into the same folder to keep that connection.
+2. Open your usual Codex CLI session. The helper uses the installed Codex CLI
+   and its local app server. Make sure the codex command is available.
+3. Double-click Enable Codex Feed at sign-in.cmd once. The feed starts in the
+   background immediately and at each Windows sign-in, without an open console.
+4. In L99 Studio, link the Codex widget to the generated Codex status.json in
+   that same folder. Select the file again if you move or rename it. Use a
+   browser that can read live local files for automatic updates.
+
+Before moving or deleting the extracted folder, double-click
+Disable Codex Feed at sign-in.cmd there to turn off automatic startup and
+stop its background feed. If you already moved the folder, put it back in
+its original location, run Disable there, and then move it.
+
+For a manual foreground session, double-click
+Start Codex Feed.cmd and keep its window open. Press Ctrl+C in that window to
+stop the foreground session.
+
+The helper writes thread IDs, names, their current states, the last check time
+and whether Codex answered. Keep this folder local if your thread names are
+private. It checks every three seconds while connected and retries an offline
+Codex every eight seconds.
+
+Linux
+
+Extract the same ZIP. In its folder run the command below with Python 3.10
+or later and your usual Codex CLI session open. The two Python dependencies
+are included.
+
+python3 -B codex_feed.py
+
+For one check, add --once. To choose a different feed location, add --output
+followed by a file path. A one-time check exits with code 0 for an online feed,
+1 for an offline feed, or 2 when the file could not be written.
+
+Copies of the Python, h11 and wsproto licenses are in the licenses folder.

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+/.venv/
+/web_studio/node_modules/
+/release/
+UartTFT-II_Flash.bin
+UartTFT-II_Flash.partial
+*.pcap
+*.pcapng
+/Codex status.json
