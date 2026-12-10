@@ -33,3 +33,5 @@ On a wired L99 we installed custom layouts, used the native Back control, launch
 The [display protocol notes](docs/DISPLAY-PROTOCOL.md) include a ten-byte read you can try, a frame-by-frame analysis of a public USB capture, the native touch records used by the compiler, and sources for earlier hardware research. The [developer guide](docs/DEVELOPMENT.md) covers building Studio and running the tests.
 
 L99 Studio and the keyboard photographs are by Elliott Sancrant. The original code, documentation, and photos are available under the [MIT license](LICENSE). [Third-party notices](docs/THIRD-PARTY.md)
+
+I would like to thank [Salamor](https://github.com/Salamor) for his contribution in publishing his USB captures. I used his red-picture capture to verify which USB transfers went to the L99 display early on in this project. Thank you for lighting the spark Salamor! 
