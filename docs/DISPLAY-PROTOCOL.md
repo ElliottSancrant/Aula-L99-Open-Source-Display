@@ -19,7 +19,7 @@ In Wireshark, filter with `usb.bus_id == 2 && usb.device_address == 12` to see t
 
 ## Reading and writing display RAM
 
-Studio uses the display's CDC serial interface at 115200, 8N1 on a wired keyboard. The following format describes the **short RAM commands**. The longer factory transfer at frame 8186 uses different length framing. [Serial encoder and reader](touch_cards.py)
+Studio uses the display's CDC serial interface at 115200, 8N1 on a wired keyboard. The following format describes the **short RAM commands**. The longer factory transfer at frame 8186 uses different length framing. [Serial encoder and reader](../studio/touch_cards.py)
 
 | Field | Encoding |
 | --- | --- |
@@ -38,11 +38,11 @@ LCD → PC    5A A5 09 03 70 00 00 01 00 01 B3 30
 
 The read reply echoes the opcode, address and word count before the data. The tested V1.06 controller applied RAM writes silently. Read the value back separately when the application needs confirmation.
 
-The first custom touch experiment used the stock Memo page (20). Its eight text fields start at word addresses `0110 + 0020 × i` in hex, for indices 0 through 7. A tap on Memo already has a native action that returns to Home. The [flashcard example](touch_cards.py) uses that transition to show the next card. The stock calculator is page 22 and the inactivity clock is page 26.
+The first custom touch experiment used the stock Memo page (20). Its eight text fields start at word addresses `0110 + 0020 × i` in hex, for indices 0 through 7. A tap on Memo already has a native action that returns to Home. The [flashcard example](../studio/touch_cards.py) uses that transition to show the next card. The stock calculator is page 22 and the inactivity clock is page 26.
 
 ## Building touch-operated pages
 
-The Studio compiler accepts the stock resource named `UartTFT-II_Flash.bin`, 127,599,044 bytes, SHA-256 `4cb3fa5c77eea973a2b62ca61873f071692694f4c9a1832507fe2c8c9ba582b4`. Offsets in this section apply to that exact resource. The editor uses a 320 × 480 canvas. [Native compiler](studio_compiler.py) · [Base layout reader](build_layout.py) · [Installation guide](STUDIO-GUIDE.md#install-on-a-wired-l99)
+The Studio compiler accepts the stock resource named `UartTFT-II_Flash.bin`, 127,599,044 bytes, SHA-256 `4cb3fa5c77eea973a2b62ca61873f071692694f4c9a1832507fe2c8c9ba582b4`. Offsets in this section apply to that exact resource. The editor uses a 320 × 480 canvas. [Native compiler](../studio/studio_compiler.py) · [Base layout reader](../studio/build_layout.py) · [Installation guide](STUDIO-GUIDE.md#install-on-a-wired-l99)
 
 | Location | Use |
 | --- | --- |
@@ -53,7 +53,7 @@ The Studio compiler accepts the stock resource named `UartTFT-II_Flash.bin`, 127
 | RAM `0x0600–0x0603` | Studio reserves four words for the command, cookie `5354`, and two layout signature words. The companion checks these against the installed project before dispatching a PC action. |
 | RAM starting at `0x0800` | Studio allocates 20 words per live value at `0x0800 + (32 × pageIndex + widgetIndex) × 20`. The native text renderer uses GB2312. |
 
-Studio uses page 1 for Home and can allocate pages 24 and 29 for additional layouts. Installed projects reuse those numbers, so a page number alone cannot identify a layout. Commands are `0x5100 + 32 × pageIndex + widgetIndex` with zero-based indices. The companion clears the command before dispatch to avoid repeating a desktop action. The complete field layout and polling rules live in the [project model](studio_model.py) and [companion](studio_runtime.py).
+Studio uses page 1 for Home and can allocate pages 24 and 29 for additional layouts. Installed projects reuse those numbers, so a page number alone cannot identify a layout. Commands are `0x5100 + 32 × pageIndex + widgetIndex` with zero-based indices. The companion clears the command before dispatch to avoid repeating a desktop action. The complete field layout and polling rules live in the [project model](../studio/studio_model.py) and [companion](../studio/studio_runtime.py).
 
 Two details required physical testing. On the Keyboard tools page, the controller drew a factory icon grid over the custom artwork. The compiler isolates that grid from the custom page. For pressed feedback, the controller rendered a transparent button center black. Studio now paints each button face from its page artwork and preserves the live-text area. The corrected image was installed and tested on the L99.
 

@@ -352,7 +352,7 @@ class Handler(BaseHTTPRequestHandler):
         if name == "downloads/L99-Codex-Feed-Windows.zip" and not path.exists():
             # Installed releases ship this file. Source checkouts use the same offline packager.
             try:
-                from build_codex_feed import build_feed_zip
+                from tools.build_codex_feed import build_feed_zip
                 return self.send_data(build_feed_zip(), "application/zip")
             except (ImportError, OSError, ValueError) as error:
                 return self.reply({"error": f"Could not prepare the Codex feed helper: {error}"}, 503)

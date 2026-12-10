@@ -9,10 +9,10 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from build_web_studio import build
+from tools.build_web_studio import build
 from studio_model import validate_project
 from studio_templates import templates
-from studio_test_rasters import compare_resources
+from tests.studio_test_rasters import compare_resources
 
 
 @unittest.skipUnless(os.getenv("L99_STUDIO_TEST_BROWSER"), "set L99_STUDIO_TEST_BROWSER to the Edge executable")

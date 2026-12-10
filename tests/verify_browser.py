@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1] / "studio"
 sys.path.insert(0, str(ROOT))
 from build_layout import STOCK_HASH
 from studio_compiler import compile_project

@@ -8,7 +8,7 @@ from unittest.mock import patch
 from studio_codex import BINDING, CodexPager, is_codex_source, read_feed
 from studio_model import COOKIE, command_id, value_address
 from studio_runtime import StudioSession, _lcd_text
-from test_studio_runtime import Screen
+from tests.test_studio_runtime import Screen
 
 
 def feed(count=7, **changes):

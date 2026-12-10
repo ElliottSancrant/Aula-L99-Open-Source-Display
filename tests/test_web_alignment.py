@@ -10,8 +10,8 @@ from threading import Thread
 import unittest
 from unittest.mock import patch
 
-from build_web_studio import build
-from test_web_studio import QuietHandler
+from tools.build_web_studio import build
+from tests.test_web_studio import QuietHandler
 
 
 def tile(name, x, y, w=54, h=42):

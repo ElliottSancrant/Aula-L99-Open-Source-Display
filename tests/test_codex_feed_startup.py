@@ -9,7 +9,7 @@ import time
 import unittest
 from zipfile import ZipFile
 
-from build_codex_feed import build_feed_zip
+from tools.build_codex_feed import build_feed_zip
 
 
 VALUE = "L99 Studio Codex Feed"

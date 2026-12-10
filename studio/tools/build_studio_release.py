@@ -16,7 +16,8 @@ from urllib.request import build_opener, HTTPCookieProcessor, Request, urlopen
 import zipfile
 
 
-HERE = Path(__file__).resolve().parent
+SOURCE = Path(__file__).resolve().parents[1]
+REPO = SOURCE.parent
 CACHE = Path(tempfile.gettempdir()) / "L99StudioBuild"
 PYTHON = "https://www.python.org/ftp/python/3.13.14/python-3.13.14-embed-amd64.zip"
 PILLOW = ("https://files.pythonhosted.org/packages/a6/9b/"
@@ -80,13 +81,13 @@ def runtime(folder):
 
 def launcher(folder):
     framework = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319"
-    source = HERE / "packaging/StudioLauncher.cs"
+    source = SOURCE / "packaging/StudioLauncher.cs"
     dest = folder / "L99 Studio.exe"
     sdk = Path(os.environ["ProgramFiles"]) / "dotnet/sdk"
     compilers = sorted(sdk.glob("*/Roslyn/bincore/csc.dll"),
                        key=lambda p: tuple(int(n) for n in p.parents[2].name.split("-")[0].split(".")))
     switches = ["/nologo", "/target:winexe", "/optimize+", "/platform:x64",
-                f"/win32icon:{HERE / 'packaging/Studio.ico'}", f"/out:{dest}"]
+                f"/win32icon:{SOURCE / 'packaging/Studio.ico'}", f"/out:{dest}"]
     if compilers and shutil.which("dotnet"):
         refs = [f"/reference:{framework / name}" for name in
                 ("mscorlib.dll", "System.dll", "System.Windows.Forms.dll")]
@@ -145,17 +146,17 @@ def bundle(output):
                         members[base + item.filename] = distribution.read(item)
         members["runtime/python313._pth"] = ISOLATED_PATHS
         for name in MODULES:
-            members["app/" + name] = (HERE / name).read_bytes()
-        for file in (HERE / "studio_web").rglob("*"):
+            members["app/" + name] = (SOURCE / name).read_bytes()
+        for file in (SOURCE / "studio_web").rglob("*"):
             if file.is_file() and "__pycache__" not in file.parts and file.suffix != ".pyc":
-                members["app/" + file.relative_to(HERE).as_posix()] = file.read_bytes()
-        members["STUDIO-GUIDE.md"] = (HERE / "STUDIO-GUIDE.md").read_bytes()
-        from build_codex_feed import build_feed_zip
+                members["app/" + file.relative_to(SOURCE).as_posix()] = file.read_bytes()
+        members["STUDIO-GUIDE.md"] = (REPO / "docs" / "STUDIO-GUIDE.md").read_bytes()
+        from tools.build_codex_feed import build_feed_zip
         members["app/studio_web/downloads/L99-Codex-Feed-Windows.zip"] = build_feed_zip()
         members["Licenses/Python.txt"] = members["runtime/LICENSE.txt"]
-        members["Licenses/L99-Studio.txt"] = (HERE / "LICENSE").read_bytes()
+        members["Licenses/L99-Studio.txt"] = (REPO / "LICENSE").read_bytes()
         members["Licenses/Pillow.txt"] = members["runtime/Lib/site-packages/pillow-12.3.0.dist-info/licenses/LICENSE"]
-        members["Licenses/pySerial.txt"] = (HERE / "packaging/pyserial-LICENSE.txt").read_bytes()
+        members["Licenses/pySerial.txt"] = (SOURCE / "packaging/pyserial-LICENSE.txt").read_bytes()
         with tempfile.NamedTemporaryFile(dir=output.parent, prefix=".l99-zip-", delete=False) as temp:
             partial = Path(temp.name)
         try:
@@ -186,7 +187,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare-runtime", type=Path, metavar="DIR",
                         help="extract the pinned runtime alone to a new directory for testing")
-    parser.add_argument("--out", type=Path, default=HERE / "release/L99-Studio-Windows-x64.zip")
+    parser.add_argument("--out", type=Path, default=REPO / "release/L99-Studio-Windows-x64.zip")
     args = parser.parse_args()
     if sys.platform != "win32":
         parser.error("Run the Windows release build on Windows x64.")

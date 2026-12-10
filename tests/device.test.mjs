@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Session, lcdText} from './runtime.js';
-import {COMMAND, PAGE, USB_FILTER, withScreen, valueAddress, frame, draining} from './protocol.js';
-import {connectDevice} from './index.js';
-import {projectSignature, validateProject} from '../model.js';
+import {Session, lcdText} from '../studio/web_studio/device/runtime.js';
+import {COMMAND, PAGE, USB_FILTER, withScreen, valueAddress, frame, draining} from '../studio/web_studio/device/protocol.js';
+import {connectDevice} from '../studio/web_studio/device/index.js';
+import {projectSignature, validateProject} from '../studio/web_studio/model.js';
 
 const words = (...values) => Uint8Array.from(values.flatMap(v => [v >>> 8, v & 255]));
 const sig = [0xaa11, 0xbeef];

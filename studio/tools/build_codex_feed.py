@@ -6,8 +6,9 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
-HERE = Path(__file__).resolve().parent
-STUDIO = HERE / "release" / "L99-Studio-Windows-x64.zip"
+SOURCE = Path(__file__).resolve().parents[1]
+REPO = SOURCE.parent
+STUDIO = REPO / "release" / "L99-Studio-Windows-x64.zip"
 WHEELS = {
     "h11-0.16.0-py3-none-any.whl": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
     "wsproto-1.3.2-py3-none-any.whl": "61eea322cdf56e8cc904bd3ad7573359a242ba65688716b0710a5eb12beab584",
@@ -22,7 +23,7 @@ def runtime_files():
     if STUDIO.is_file():
         source, folder = STUDIO, "L99 Studio/runtime/"
     else:
-        from build_studio_release import PYTHON, dependency
+        from tools.build_studio_release import PYTHON, dependency
         source, folder = dependency(PYTHON), ""
     with ZipFile(source) as archive:
         files = {name[len(folder):]: archive.read(name) for name in archive.namelist()
@@ -39,10 +40,10 @@ def runtime_files():
 
 def build_feed_zip():
     members = runtime_files()
-    members["licenses/L99-Studio.txt"] = (HERE / "LICENSE").read_bytes()
+    members["licenses/L99-Studio.txt"] = (REPO / "LICENSE").read_bytes()
     members["licenses/Python.txt"] = members["runtime/LICENSE.txt"]
     for name, expected in WHEELS.items():
-        path = HERE / "packaging" / "third_party" / name
+        path = SOURCE / "packaging" / "third_party" / name
         wheel = path.read_bytes()
         if sha256(wheel).hexdigest() != expected:
             raise ValueError(f"The pinned Python wheel differs: {name}")
@@ -54,7 +55,7 @@ def build_feed_zip():
                          ("codex_feed_startup.py", "codex_feed_startup.py"),
                          ("README.txt", "packaging/CODEX-FEED.txt")):
         # Git checkouts on Windows and Linux can use different line endings.
-        members[name] = (HERE / source).read_text(encoding="utf-8").encode("utf-8")
+        members[name] = (SOURCE / source).read_text(encoding="utf-8").encode("utf-8")
     members["Start Codex Feed.cmd"] = (
         '@echo off\r\nsetlocal\r\ntitle L99 Studio - Codex Feed\r\n'
         '"%~dp0runtime\\python.exe" -B "%~dp0codex_feed.py" %*\r\n'

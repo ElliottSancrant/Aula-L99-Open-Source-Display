@@ -15,10 +15,10 @@ import threading
 import unittest
 from zipfile import ZipFile
 
-from build_web_studio import build, PreviewHandler, ROOT
+from tools.build_web_studio import build, PreviewHandler, SOURCE
 from studio_model import project_digest, project_signature, required_bindings, validate_project
 from studio_templates import templates
-from studio_test_rasters import compare_resources
+from tests.studio_test_rasters import compare_resources
 
 
 def projects():
@@ -56,7 +56,7 @@ class PortableProjectTest(unittest.TestCase):
             return [validated, await projectDigest(p), requiredBindings(validated)];
           }))));
         """
-        run = subprocess.run(["node", "--input-type=module", "-e", program], cwd=ROOT, check=True,
+        run = subprocess.run(["node", "--input-type=module", "-e", program], cwd=SOURCE, check=True,
                              input=json.dumps(inputs).encode(), capture_output=True)
         expected = []
         for project in inputs:

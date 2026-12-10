@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import "./studio_web/alignment.js";
+import "../studio/studio_web/alignment.js";
 
 const {placeWidget} = globalThis.L99Alignment;
 const rect = (x, y, w = 40, h = 36) => ({x, y, w, h});

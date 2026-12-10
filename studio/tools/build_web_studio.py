@@ -9,17 +9,18 @@ import re
 import subprocess
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
-from build_codex_feed import build_feed_zip
+from tools.build_codex_feed import build_feed_zip
 from studio_templates import templates
 
 
-ROOT = Path(__file__).resolve().parent
-DEFAULT_OUTPUT = ROOT / "release" / "l99-studio-web"
-PREBUILT = ROOT / "web_studio" / "prebuilt" / "studio-bundle.js"
+SOURCE = Path(__file__).resolve().parents[1]
+REPO = SOURCE.parent
+DEFAULT_OUTPUT = REPO / "release" / "l99-studio-web"
+PREBUILT = SOURCE / "web_studio" / "prebuilt" / "studio-bundle.js"
 
 
 def runtime_modules():
-    source = ROOT / "web_studio"
+    source = SOURCE / "web_studio"
     for folder in (source, source / "device", source / "compiler"):
         for path in sorted(folder.glob("*.js")):
             if not path.name.endswith(".test.js") and not path.name.startswith("test_"):
@@ -28,26 +29,26 @@ def runtime_modules():
 
 def bundle_header():
     """Stable for both LF and CRLF checkouts. Flag stale code before packaging."""
-    source = ROOT / "web_studio"
-    inputs = [*runtime_modules(), ROOT / "studio_web" / "codex.js", source / "bundle.mjs",
+    source = SOURCE / "web_studio"
+    inputs = [*runtime_modules(), SOURCE / "studio_web" / "codex.js", source / "bundle.mjs",
               source / "package.json", source / "package-lock.json"]
     fingerprint = sha256()
     for path in inputs:
-        fingerprint.update(path.relative_to(ROOT).as_posix().encode("utf-8") + b"\0")
+        fingerprint.update(path.relative_to(SOURCE).as_posix().encode("utf-8") + b"\0")
         fingerprint.update(sha256(path.read_text(encoding="utf-8").encode("utf-8")).digest())
     return "// L99 Studio browser sources " + fingerprint.hexdigest() + "\n"
 
 
 def refresh_bundle():
-    compiled = subprocess.run(["node", str(ROOT / "web_studio" / "bundle.mjs")],
-                              check=True, cwd=ROOT, stdout=subprocess.PIPE)
+    compiled = subprocess.run(["node", str(SOURCE / "web_studio" / "bundle.mjs")],
+                              check=True, cwd=SOURCE, stdout=subprocess.PIPE)
     PREBUILT.parent.mkdir(parents=True, exist_ok=True)
     PREBUILT.write_bytes(bundle_header().encode("ascii") + compiled.stdout)
 
 
 def assets():
-    source = ROOT / "web_studio"
-    shared = ROOT / "studio_web"
+    source = SOURCE / "web_studio"
+    shared = SOURCE / "studio_web"
     desktop = (shared / "index.html").read_text(encoding="utf-8")
     body = re.search(r"<body>(.*?)</body>", desktop, flags=re.DOTALL)
     marker = "<!-- L99_EDITOR_BODY -->"
@@ -60,24 +61,24 @@ def assets():
     bundle = PREBUILT.read_text(encoding="utf-8") if PREBUILT.is_file() else ""
     if not bundle.startswith(bundle_header()):
         raise ValueError("Rebuild the browser script with npm ci --prefix web_studio "
-                         "and python build_web_studio.py --refresh-bundle.")
+                         "and python -m tools.build_web_studio --refresh-bundle.")
     yield "studio-bundle.js", bundle.encode("utf-8")
     for name in ("studio.js", "studio.css", "alignment.js"):
         yield "shared/" + name, (shared / name).read_bytes()
     yield "data/icons.json", (shared / "icons.json").read_bytes()
     yield "codex.js", (shared / "codex.js").read_bytes()
-    yield "data/studio.ico", (ROOT / "packaging" / "Studio.ico").read_bytes()
-    yield "data/vendor-files.json", (ROOT / "studio_vendor_files.json").read_bytes()
+    yield "data/studio.ico", (SOURCE / "packaging" / "Studio.ico").read_bytes()
+    yield "data/vendor-files.json", (SOURCE / "studio_vendor_files.json").read_bytes()
     designs = templates()
     yield "data/templates.json", json.dumps(designs, ensure_ascii=False).encode("utf-8")
     # Classic scripts can load adjacent files directly from disk. Keep the same
     # sources of truth as the desktop edition and avoid local-file fetch requests.
     data = {"templates": designs, "icons": json.loads((shared / "icons.json").read_bytes()),
-            "vendorFiles": json.loads((ROOT / "studio_vendor_files.json").read_bytes())}
+            "vendorFiles": json.loads((SOURCE / "studio_vendor_files.json").read_bytes())}
     packaged_data = json.dumps(data, ensure_ascii=True, separators=(",", ":"))
     yield "data/studio-assets.js", ("window.L99StudioAssets = " + packaged_data + ";\n").encode("ascii")
     yield "downloads/L99-Codex-Feed-Windows.zip", build_feed_zip()
-    yield "LICENSE.txt", (ROOT / "LICENSE").read_bytes()
+    yield "LICENSE.txt", (REPO / "LICENSE").read_bytes()
 
 
 def build(output, archive=None):

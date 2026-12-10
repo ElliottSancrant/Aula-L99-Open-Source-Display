@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {touchRegions, pageRecords, resourceWriter, valueBox} from './records.js';
-import {readFactorySlices, readFactoryImage} from './factory.js';
-import {encodePageBackground} from './background.js';
-import {crc16} from '../device/protocol.js';
-import {factoryMenuSources, factoryReturns} from './factory-menu.js';
+import {touchRegions, pageRecords, resourceWriter, valueBox} from '../studio/web_studio/compiler/records.js';
+import {readFactorySlices, readFactoryImage} from '../studio/web_studio/compiler/factory.js';
+import {encodePageBackground} from '../studio/web_studio/compiler/background.js';
+import {crc16} from '../studio/web_studio/device/protocol.js';
+import {factoryMenuSources, factoryReturns} from '../studio/web_studio/compiler/factory-menu.js';
 
 const factoryGrid = Uint8Array.from([3,0,255,255,14,7,0,19,0,80,0,0,0,255,255,0,0,0,0]);
 function addFactoryTimers(image) {

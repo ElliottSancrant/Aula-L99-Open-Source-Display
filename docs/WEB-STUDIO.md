@@ -4,10 +4,11 @@ Build a Home screen for the AULA L99 in your browser. You can arrange buttons, l
 
 ## Open Studio
 
-On Windows, extract **L99-Studio-Web.zip** and double-click **index.html** to open the editor in Edge or Chrome. Keep the extracted files together. You can also open a hosted Studio URL. To serve this branch from the project folder, run the following command and open the local link it prints.
+On Windows, extract **L99-Studio-Web.zip** and double-click **index.html** to open the editor in Edge or Chrome. Keep the extracted files together. You can also open a hosted Studio URL. To run the editor from source, run these commands from the repository root and open the local link.
 
 ```sh
-python build_web_studio.py --serve
+cd studio
+python -m tools.build_web_studio --serve
 ```
 
 Open the project menu at the top left and choose **New project** to start with Desk setup, Game desk, Codex Companion, Factory tools or a blank canvas. Select a widget to edit its properties. Drag it to move it, drag its handles to resize it, or enter its position and dimensions in the inspector. Delete a shortcut to remove it from your layout. **Preview** lets you tap through pages and try controls.
@@ -55,18 +56,18 @@ The browser checks the native page and project signature before writing live dat
 
 In an existing layout, select the Codex status widget and choose **Touch action → Add Codex threads page**. The browser companion displays the thread list and handles paging. Use Windows Studio and the current Codex Feed helper to switch to the selected thread’s Windows Terminal tab from the LCD. [Windows setup](STUDIO-GUIDE.md)
 
-For a manual foreground session, open **Start Codex Feed.cmd** and leave its window open. To turn off automatic startup, open **Disable Codex Feed at sign-in.cmd**. Linux users with Python and Codex can run the included script. [Feed setup](packaging/CODEX-FEED.txt)
+For a manual foreground session, open **Start Codex Feed.cmd** and leave its window open. To turn off automatic startup, open **Disable Codex Feed at sign-in.cmd**. Linux users with Python and Codex can run the included script. [Feed setup](../studio/packaging/CODEX-FEED.txt)
 
 ## Host the editor
 
 To host the editor for other owners, build the site once and share its HTTPS address.
 
-Use Python 3.13 or later. The build uses the standard library and the desktop project's templates and editor assets.
+Run the build commands in this section from the `studio/` directory with Python 3.13 or later. The build uses the standard library and the desktop project's templates and editor assets.
 
-The repository includes the browser's compiled JavaScript. After changing its module sources, run `npm ci --prefix web_studio` and then `python build_web_studio.py --refresh-bundle --zip release/L99-Studio-Web.zip` to regenerate it. Opening the downloaded release works offline. A fresh source build downloads the pinned Python runtime for the feed helper unless the runtime is cached or the Windows Studio ZIP is already in `release/`.
+The repository includes the browser's compiled JavaScript. After changing its module sources, run `npm ci --prefix web_studio` and then `python -m tools.build_web_studio --refresh-bundle --zip ../release/L99-Studio-Web.zip` to regenerate it. Opening the downloaded release works offline. A fresh source build downloads the pinned Python runtime for the feed helper unless the runtime is cached or the Windows Studio ZIP is already in the repository’s top-level `release/` directory.
 
 ```sh
-python build_web_studio.py --zip release/L99-Studio-Web.zip
+python -m tools.build_web_studio --zip ../release/L99-Studio-Web.zip
 ```
 
-Serve the contents of `release/l99-studio-web/` or extract the website ZIP to an HTTPS static host. The site supports a subdirectory and needs no backend. Give users the site's URL. Serve JavaScript modules with a JavaScript MIME type. Browser storage and serial permission are tied to the site's origin. The build includes the optional Codex Feed helper. Each keyboard owner supplies AULA’s original resources and updater from their own archive when preparing an install kit.
+Serve the contents of `../release/l99-studio-web/` or extract the website ZIP to an HTTPS static host. The site supports a subdirectory and needs no backend. Give users the site's URL. Serve JavaScript modules with a JavaScript MIME type. Browser storage and serial permission are tied to the site's origin. The build includes the optional Codex Feed helper. Each keyboard owner supplies AULA’s original resources and updater from their own archive when preparing an install kit.
