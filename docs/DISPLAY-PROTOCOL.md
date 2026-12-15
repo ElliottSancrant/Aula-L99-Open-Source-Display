@@ -74,7 +74,9 @@ First observe whether a native control such as Calculator still responds. Record
 
 In one Ubuntu comparison the player page answered 181 reads over 90.2 seconds, then completed 80 animation frames with readback on the same connection. In a separate run the host timed out writing frame 7 after a physical pause tap. Reopening the port on a stalled connection could still yield no reply, even when Linux accepted the ten-byte request. These measurements help distinguish queuing on the host from a reply on the wire. They leave the controller's internal state unknown.
 
-The current Windows companion opens short sessions with DTR and RTS deasserted, spaces transactions by 180 ms, and schedules changed values and their verification on separate polls. Page and command reads take priority. A previous session with both lines deasserted still stalled. If the keyboard is in normal operating mode and the updater has finished, stop the companion before disconnecting and power cycling. An update in progress needs continuous power until the updater reports completion.
+The Windows companion opens short sessions with DTR and RTS initially deasserted, spaces transactions by 180 ms, and schedules changed values and their verification on separate polls. Page and command reads take priority. The reader assembles fragmented replies within a deadline and skips acknowledgements and replies to other variables. After two unanswered reads, the companion tries a fresh session with DTR and RTS asserted. If that also fails, it returns to the default settings and backs off to at most 16 seconds between attempts.
+
+Either timeout is logged with the port and operation. The [Windows recovery steps](STUDIO-GUIDE.md#if-the-display-stops-replying) include an optional, user-confirmed restart of a single display interface. A stalled controller may still need a physical power cycle. Keep power connected through any update and verification.
 
 ## Related hardware research
 

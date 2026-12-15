@@ -373,7 +373,7 @@ def _send_media_key(target):
         raise OSError("Windows could not deliver the media control.")
 
 
-def run_companion(project, bindings, stop, report, emit=None):
+def run_companion(project, bindings, stop, report, emit=None, on_stall=None):
     """Blocking worker. The caller owns its stop event and UI status callback."""
     import widget_host as host
     session = StudioSession(project, bindings, emit)
@@ -382,23 +382,39 @@ def run_companion(project, bindings, stop, report, emit=None):
     action_page = None
     action_message = ""
     failures = 0
+    terminal_ready = False
+    last_timeout = None
     while not stop.is_set():
         try:
-            if port is None:
-                port = host.connect(terminal_ready=False)
+            opening = port is None
+            if opening:
+                port = host.connect(terminal_ready=terminal_ready)
             with port:
-                state, widget = session.poll(host.PacedScreen(port, gap=0.18))
+                state, widget = session.poll(host.PacedScreen(port, gap=0.18, settle=opening))
+            last_timeout = None
             failures = 0
         except OSError as exc:
+            device = port.port if port is not None else None
             port = None
-            if failures == 0 and isinstance(exc, host.serial.SerialTimeoutException):
-                logging.warning("Display USB timeout on LCD page %s: %s", session.native,
+            no_reply = isinstance(exc, TimeoutError)
+            timed_out = no_reply or isinstance(exc, host.serial.SerialTimeoutException)
+            # Try an asserted DTR/RTS session once after a silent read. Keep
+            # that configuration only if it works. Never replay a failed write.
+            timeout = (device, type(exc)) if timed_out and device else None
+            terminal_ready = no_reply and timeout != last_timeout and not terminal_ready
+            if timeout and timeout != last_timeout:
+                logging.warning("Display USB timeout on %s, LCD page %s: %s", device, session.native,
                                 " ".join(getattr(exc, "__notes__", ())) or str(exc))
+            last_timeout = timeout
             session.reset()
             failures = min(failures + 1, 4)
             state, widget = f"Waiting for keyboard · {exc}", None
-            if isinstance(exc, host.serial.SerialTimeoutException):
-                state = "Display USB timed out. After any update finishes, power-cycle the keyboard and reconnect USB."
+            if timeout:
+                issue = "No display reply" if no_reply else "Display USB write timed out"
+                state = (f"{issue} on {device}. Retrying automatically. If this persists, stop the companion "
+                         "after any update finishes, power-cycle the keyboard and reconnect USB.")
+        if on_stall:
+            on_stall(last_timeout[0] if last_timeout else None)
         if state != action_page:
             action_message = ""
         if widget is not None and not stop.is_set():

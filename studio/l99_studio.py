@@ -89,6 +89,7 @@ class Studio:
         self.active_digest = ""
         self.active_name = ""
         self.message = "Stopped"
+        self.stalled_port = None
         self.device = {"connected":False, "label":"Offline"}
         self.device_refresh = 0
 
@@ -107,6 +108,7 @@ class Studio:
                 "firmware":{"ready":self.stock.is_file(), "name":self.settings.get("source", "")},
                 "build":{**built, "ready":available},
                 "companion":{"running":bool(self.worker and self.worker.is_alive()),
+                             "restartPort":self.restart_port(),
                              "message":self.message, "projectDigest":self.active_digest, "projectName":self.active_name},
                 "bindings":{k:Path(v).name for k,v in local.items()}, "stockApps":sorted(NATIVE)}
 
@@ -173,6 +175,11 @@ class Studio:
         self.settings["archive"] = str(Path(path).resolve()) if Path(path).suffix.lower()==".zip" else ""
         put_json(self.settings_path, self.settings)
 
+    def restart_port(self):
+        if os.name == "nt" and self.worker and self.worker.is_alive() and self.active_digest == self.digest:
+            return self.stalled_port
+        return None
+
     def stop_worker(self):
         self.stop.set()
         if self.worker and self.worker.is_alive():
@@ -180,7 +187,9 @@ class Studio:
             if self.worker.is_alive():
                 raise ValueError("The display is finishing a USB operation. Try again in a few seconds.")
         self.worker = None
+        last_stall, self.stalled_port = self.stalled_port, None
         self.active_digest, self.active_name, self.message = "", "", "Stopped"
+        return last_stall
 
     def start_worker(self):
         if self.worker and self.worker.is_alive() and self.active_digest == self.digest:
@@ -195,6 +204,9 @@ class Studio:
         def report(message):
             self.message = str(message)
 
+        def stalled(port):
+            self.stalled_port = port
+
         def publish(event):
             directory = self.home/"integrations"
             directory.mkdir(exist_ok=True)
@@ -208,7 +220,7 @@ class Studio:
 
         def work():
             try:
-                run_companion(project, bound, event, report, emit=publish)
+                run_companion(project, bound, event, report, emit=publish, on_stall=stalled)
             except Exception as exc:
                 logging.exception("Companion stopped")
                 report(str(exc))
@@ -218,7 +230,7 @@ class Studio:
     def command(self, action, data):
         if action == "validate":
             return {"project":validate_project(data.get("project"))}
-        if ((action in ("updater","restore") or (action=="companion" and data.get("enabled") is True))
+        if ((action in ("updater","restore","restart-display") or (action=="companion" and data.get("enabled") is True))
                 and editor_running(self.settings.get("updaterPid"), self.home/"deployments")):
             raise ValueError("The AULA updater is open. Finish verification and close it before continuing.")
         if action in {"save","build","bind"} or (action=="companion" and data.get("enabled") is True):
@@ -253,6 +265,19 @@ class Studio:
                 self.start_worker()
             else:
                 self.stop_worker()
+        elif action == "restart-display":
+            from widget_host import request_display_restart
+            port = self.restart_port()
+            if not port or data.get("port") != port or data.get("confirmed") is not True:
+                raise ValueError("Confirm the current stalled display in Keyboard setup.")
+            last_stall = self.stop_worker()
+            try:
+                if last_stall != port:
+                    raise ValueError("The display status changed. Check the companion before retrying.")
+                request_display_restart(expected_port=port)
+            finally:
+                # Declining Windows approval must also leave automatic retries active.
+                self.start_worker()
         elif action == "events":
             if os.name != "nt":
                 raise ValueError("The events folder is under the Studio data directory.")

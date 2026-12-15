@@ -94,10 +94,10 @@ def connect(terminal_ready=False):
 
 class PacedScreen(Screen):
     """Leave a quiet interval after each transaction on the display's CDC interface."""
-    def __init__(self, port, gap=0.04):
+    def __init__(self, port, gap=0.04, settle=False):
         super().__init__(port)
         self.gap = gap
-        self.next_transfer = 0.0
+        self.next_transfer = time.monotonic() + gap if settle else 0.0
 
     def send(self, body):
         remaining = self.next_transfer-time.monotonic()
@@ -121,16 +121,21 @@ class PacedScreen(Screen):
             self.next_transfer = time.monotonic()+self.gap
 
 
-def request_display_restart():
+def request_display_restart(expected_port=None):
     if os.name != "nt":
         raise OSError("The device restart uses Windows PnP.")
     # Only the system PnP utility is launched with elevation. The companion stays in the user session.
     utility = Path(os.environ["SystemRoot"]) / "System32/pnputil.exe"
-    ports = subprocess.check_output([str(utility), "/enum-devices", "/connected", "/class", "Ports"],
-                                   creationflags=subprocess.CREATE_NO_WINDOW)
+    try:
+        ports = subprocess.check_output([str(utility), "/enum-devices", "/connected", "/class", "Ports"],
+                                        timeout=8, creationflags=subprocess.CREATE_NO_WINDOW)
+    except subprocess.SubprocessError as exc:
+        raise OSError("Windows could not identify the L99 display to restart.") from exc
     ids = re.findall(rb":\s*(USB\\VID_EEEF&PID_268A\\[A-Z0-9_&.\-]+)[ \t]*\r?$", ports, re.I | re.M)
     if len(ids) != 1 or ids[0].upper().endswith(b"\\TEST_1.0"):
         raise OSError("Expected one L99 display in normal wired mode.")
+    if expected_port is not None and connect().port != expected_port:
+        raise OSError("The L99 port changed. Wait for the companion to reconnect.")
     args = subprocess.list2cmdline(["/restart-device", ids[0].decode("ascii")])
     os.startfile(str(utility), "runas", args, str(utility.parent), 0)
     print("Windows accepted the L99 display restart request.", flush=True)

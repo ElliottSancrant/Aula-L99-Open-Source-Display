@@ -236,11 +236,43 @@ class DesktopApiTests(unittest.TestCase):
         replaced = self.post("save", {"project":project, "baseProjectDigest":moved["projectDigest"]})
         self.assertEqual(replaced["bindings"], {})
 
+    @unittest.skipUnless(os.name == "nt", "Windows display recovery")
+    def test_display_restart_requires_current_stall_and_resumes_on_cancellation(self):
+        self.login()
+        studio = self.server.studio
+        started = threading.Event()
+        def simulated_worker(project, bound, stop, report, emit, on_stall):
+            on_stall("COM3")
+            started.set()
+            stop.wait(5)
+
+        payload = {"confirmed": True, "port": "COM3"}
+        with (patch("l99_studio.run_companion", simulated_worker),
+              patch("widget_host.request_display_restart") as restart):
+            self.post("restart-display", payload, 400)
+            self.post("companion", {"project":studio.project, "enabled":True})
+            self.assertTrue(started.wait(2))
+            self.assertEqual(self.request("GET", "/api/status")[2]["companion"]["restartPort"], "COM3")
+            self.post("restart-display", {"port":"COM3"}, 400)
+            self.post("restart-display", dict(payload, port="COM9"), 400)
+            with patch("l99_studio.editor_running", return_value=True):
+                self.post("restart-display", payload, 400)
+            restart.assert_not_called()
+            started.clear()
+            restart.side_effect = OSError("Cancelled")
+            self.post("restart-display", payload, 400)
+            restart.assert_called_once_with(expected_port="COM3")
+            self.assertTrue(started.wait(2))
+            restart.side_effect = None
+            self.assertTrue(self.post("restart-display", payload)["companion"]["running"])
+            stopped = self.post("companion", {"enabled":False})
+            self.assertIsNone(stopped["companion"]["restartPort"])
+
     def test_companion_emits_local_events_and_keeps_installed_project_while_editing(self):
         self.login()
         p = self.request("GET", "/api/templates")[2]["blank"]
         entered, ended = threading.Event(), threading.Event()
-        def simulated_worker(project, bound, stop, report, emit):
+        def simulated_worker(project, bound, stop, report, emit, on_stall):
             emit({"event":"Toggle score", "page":project["pages"][0]["id"], "widget":"score"})
             report("Connected")
             entered.set()

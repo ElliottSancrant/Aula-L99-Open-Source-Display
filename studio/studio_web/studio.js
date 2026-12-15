@@ -2171,6 +2171,18 @@ function hardwareDialog() {
       running ? "close" : "play",
     ),
   );
+  const port = state.companion?.restartPort;
+  if (running && port) {
+    c.append(
+      button("Restart display USB…", () => confirmation(
+        "Restart the L99 display on " + port + "?",
+        "Wait for any AULA update to finish and close the updater first. Windows will ask for permission to restart the display interface. Studio will restart the companion and reset its session counters. Your layout stays on the keyboard.",
+        "Restart display USB",
+        () => operate("restart-display", { port, confirmed: true }),
+        hardwareDialog,
+      ), "secondary"),
+    );
+  }
   c.append(button("Open events folder", () => operate("events", {}), "small-button", "folder"));
   const restore = setupSection(
     body,
@@ -2263,6 +2275,7 @@ async function operate(path, payload) {
         firmware: "Waiting for your factory file…",
         build: "Building the screen image…",
         companion: "Updating the companion…",
+        "restart-display": "Waiting for Windows to restart the display interface…",
         updater: "Preparing the AULA updater…",
         restore: "Preparing the factory layout…",
         folder: "Opening the build folder…",
@@ -2484,15 +2497,19 @@ async function init() {
       return;
     }
     if (initial.desktopApiVersion !== desktopApiVersion) notify(restartDesktopMessage, true);
+    let lastStatus = 0;
     setInterval(async () => {
       if (busy || document.hidden) return;
+      if (modalName !== "hardware" && Date.now() - lastStatus < 15000) return;
+      lastStatus = Date.now();
       try {
         const fresh = await api("status");
-        const hadCompanion = state.companion?.running;
+        const previous = state.companion;
         Object.assign(state, fresh);
         $("device-label").textContent = state.device?.label || "No keyboard detected";
         if (modalName === "hardware" && $("dialog").open) {
-          if (hadCompanion !== state.companion?.running) hardwareDialog();
+          if (previous?.running !== state.companion?.running ||
+              previous?.restartPort !== state.companion?.restartPort) hardwareDialog();
           else if ($("runtime-status"))
             $("runtime-status").textContent =
               state.companion?.message ||
@@ -2501,7 +2518,7 @@ async function init() {
       } catch {
         /* Keep local design edits when the desktop companion exits. */
       }
-    }, 15000);
+    }, 2000);
   } catch (e) {
     const body = dialog("Studio could not open");
     body.append(

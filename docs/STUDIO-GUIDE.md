@@ -44,6 +44,17 @@ For custom software, **Open events folder** in Keyboard setup opens `%LOCALAPPDA
 
 Static artwork, built-in tools and page navigation run on the panel. Studio buttons have a bright pressed outline. Launchers, media actions, counters and changing values use **Start companion** in Keyboard setup. Keep Studio running while using those widgets. Tap a Studio action or the Home background to identify the installed design to the companion. The companion polls every two seconds and updates one live field at a time. A page with several fields can take a few seconds to fill in. Live text uses the panel's built-in single-line font.
 
+## If the display stops replying
+
+Open **Keyboard setup** and check **PC companion**. A port such as COM3 means Windows found the display. **No display reply** means the companion sent a read twice without receiving the requested response. **Display USB write timed out** means the PC could not finish sending a request.
+
+1. If an update is in progress, keep the keyboard powered and connected until AULA reports **100% OK**. Close the updater.
+2. Leave the companion running for a few seconds. It retries automatically. Close any other application using the display.
+3. If the timeout persists on Windows, select **Restart display USB…** and confirm the port. Windows may ask for administrator approval. This restarts the display interface and the companion. Session counters reset. Wait for **Connected** or a prompt to tap the installed layout.
+4. If the display still does not reply, stop the companion, switch the keyboard off, unplug USB for ten seconds, then reconnect it directly to the PC and turn it on. Choose **Start companion**.
+
+You can try these steps without reinstalling the layout. If the problem returns, include the message, the page visible on the LCD, whether Calculator still responds, and the latest display timeout line from `%LOCALAPPDATA%\L99 Studio\studio.log` in your report.
+
 ## Install on a wired L99
 
 1. Export a copy of your project. A resource update replaces the full screen layout, including photo and GIF slots. Save any original media you want to upload again.

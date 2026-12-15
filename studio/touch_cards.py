@@ -32,22 +32,33 @@ class Screen:
 
     def send(self, body):
         message = b"\x5a\xa5" + bytes([len(body) + 2]) + body + struct.pack("<H", crc16(body))
-        self.port.write(message)
+        if self.port.write(message) != len(message):
+            raise serial.SerialTimeoutException("Incomplete L99 request")
+
+    def _receive(self, size, deadline):
+        """A serial read can return a fragment even while the panel is replying."""
+        data = bytearray()
+        while len(data) < size and time.monotonic() < deadline:
+            data.extend(self.port.read(size - len(data)))
+        if len(data) != size:
+            raise TimeoutError("The L99 did not reply on " + self.port.port)
+        return bytes(data)
 
     def request(self, body):
         self.send(body)
         deadline = time.monotonic() + 1.5
         while time.monotonic() < deadline:
-            header = self.port.read(3)
-            if not header:
-                continue
-            if len(header) != 3 or header[:2] != b"\x5a\xa5" or not 3 <= header[2] <= 64:
+            header = self._receive(3, deadline)
+            if header[:2] != b"\x5a\xa5" or not 3 <= header[2] <= 64:
                 raise OSError("Unexpected L99 reply header: " + header.hex())
-            packet = self.port.read(header[2])
-            if len(packet) != header[2] or crc16(packet[:-2]) != int.from_bytes(packet[-2:], "little"):
+            packet = self._receive(header[2], deadline)
+            if crc16(packet[:-2]) != int.from_bytes(packet[-2:], "little"):
                 raise OSError("Incomplete reply or wrong L99 checksum")
             reply = packet[:-2]
             if reply in (b"\x03\xff", b"\x10\xff"):
+                continue
+            # A late reply to a retried read can precede the next variable.
+            if body[0] == 3 and reply[0] == 3 and reply[:5] != body:
                 continue
             return reply
         raise TimeoutError("The L99 did not reply on " + self.port.port)
@@ -58,7 +69,12 @@ class Screen:
             reply = self.request(body)
         except TimeoutError:
             # The panel can miss the first read while it redraws a page.
-            reply = self.request(body)
+            self.port.reset_input_buffer()
+            try:
+                reply = self.request(body)
+            except TimeoutError as exc:
+                exc.add_note(f"No reply after two reads of 0x{address:04x} ({count} words).")
+                raise
         if not reply.startswith(body) or len(reply) != len(body) + count * 2:
             raise OSError("Unexpected L99 variable read: " + reply.hex())
         return reply[len(body):]
